@@ -7,7 +7,11 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+// Le SDK OpenAI fonctionne avec Groq en changeant juste baseURL + clé.
+const groq = new OpenAI({
+  apiKey: process.env.GROQ_API_key,
+  baseURL: "https://api.groq.com/openai/v1",
+});
 
 app.post("/api/chat", async (req, res) => {
   try {
@@ -15,8 +19,8 @@ app.post("/api/chat", async (req, res) => {
     if (!Array.isArray(messages)) {
       return res.status(400).json({ error: "messages doit être un tableau" });
     }
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+    const response = await groq.chat.completions.create({
+      model: "llama-3.3-70b-versatile",
       max_tokens: 1000,
       messages: [{ role: "system", content: system || "" }, ...messages],
     });
@@ -29,4 +33,4 @@ app.post("/api/chat", async (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Backend CAP CONCOURS (OpenAI) sur le port ${PORT}`));
+app.listen(PORT, () => console.log(`Backend CAP CONCOURS (Groq) sur le port ${PORT}`));
