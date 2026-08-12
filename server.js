@@ -7,6 +7,10 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+app.get("/privacy", (req, res) => {
+  res.sendFile(__dirname + "/privacy.html");
+});
+
 // Le SDK OpenAI fonctionne avec Groq en changeant juste baseURL + clé.
 const groq = new OpenAI({
   apiKey: process.env.GROQ_API_key,
