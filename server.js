@@ -1,5 +1,7 @@
 const express = require("express");
 const cors = require("cors");
+const fs = require("fs");
+const path = require("path");
 require("dotenv").config();
 const OpenAI = require("openai");
 
@@ -7,11 +9,26 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// Sert les PDF directement (ex: /files/enam/cours/exercice.pdf)
+app.use("/files", express.static(path.join(__dirname, "files")));
+
+// Liste les documents disponibles pour un concours + une catégorie
+app.get("/documents/:concours/:category", (req, res) => {
+  const { concours, category } = req.params;
+  const dir = path.join(__dirname, "files", concours, category);
+  if (!fs.existsSync(dir)) return res.json({ documents: [] });
+  const filenames = fs.readdirSync(dir).filter((f) => f.toLowerCase().endsWith(".pdf"));
+  const documents = filenames.map((filename) => ({
+    title: filename.replace(/\.pdf$/i, "").replace(/[_-]/g, " "),
+    url: `/files/${concours}/${category}/${encodeURIComponent(filename)}`,
+  }));
+  res.json({ documents });
+});
+
 app.get("/privacy", (req, res) => {
   res.sendFile(__dirname + "/privacy.html");
 });
 
-// Le SDK OpenAI fonctionne avec Groq en changeant juste baseURL + clé.
 const groq = new OpenAI({
   apiKey: process.env.GROQ_API_key,
   baseURL: "https://api.groq.com/openai/v1",
